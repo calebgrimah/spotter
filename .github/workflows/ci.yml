@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (Lint, Typecheck, Security & Pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: spotter_test
+          POSTGRES_USER: spotter
+          POSTGRES_PASSWORD: spotter_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_DEBUG: "True"
+      DJANGO_SECRET_KEY: "ci-test-secret-key"
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: spotter_test
+      POSTGRES_USER: spotter
+      POSTGRES_PASSWORD: spotter_test_password
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Ruff lint
+        run: ruff check .
+
+      - name: Run Mypy static type check
+        run: mypy api config
+
+      - name: Run Bandit security scan
+        run: bandit -r api config -x api/tests
+
+      - name: Run Pytest with coverage
+        run: pytest --cov=api --cov-report=term-missing
+
+  frontend-and-shared:
+    name: Frontend & Shared (Typecheck, Lint, Vitest & Build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install JS workspace dependencies
+        run: npm install
+
+      - name: TypeScript strict type check
+        run: npm run typecheck
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Run Vitest suites
+        run: npm run test
+
+      - name: Verify production Vite build
+        run: npm run build:web
