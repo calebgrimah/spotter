@@ -56,8 +56,9 @@ def _get_with_retry(
                 time.sleep(0.35 * (2**attempt))
                 continue
             raise
-    assert last_exc is not None
-    raise last_exc
+    if last_exc is not None:
+        raise last_exc
+    raise httpx.HTTPError(f"HTTP GET failed for {url}")
 
 
 @dataclass(frozen=True)
