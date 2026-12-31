@@ -92,3 +92,17 @@ jobs:
 
       - name: Verify production Vite build
         run: npm run build:web
+
+  docker-build:
+    name: Docker Production Images (Railway Ready)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend-and-shared]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build backend Docker image
+        run: docker build -t spotter-backend:ci ./backend
+
+      - name: Build web Docker image
+        run: docker build -t spotter-web:ci -f ./apps/web/Dockerfile --build-arg VITE_API_URL=https://example.up.railway.app .

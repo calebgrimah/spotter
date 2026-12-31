@@ -19,7 +19,10 @@ RUN npm run build --workspace=@repo/web
 
 FROM nginx:1.27-alpine AS runtime
 
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+ENV PORT=80
+
+# Nginx's official entrypoint runs envsubst on /etc/nginx/templates/*.template -> /etc/nginx/conf.d/
+COPY apps/web/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=builder /repo/apps/web/dist /usr/share/nginx/html
 
 EXPOSE 80
