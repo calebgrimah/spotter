@@ -13,6 +13,7 @@ vi.mock("maplibre-gl", () => {
     getSource = vi.fn();
     getLayer = vi.fn();
     setLayoutProperty = vi.fn();
+    setPaintProperty = vi.fn();
     fitBounds = vi.fn();
     flyTo = vi.fn();
     getZoom = vi.fn(() => 5);

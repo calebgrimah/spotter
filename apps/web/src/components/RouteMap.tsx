@@ -12,20 +12,92 @@ import type { HeatmapMetric } from "@/components/ForecastSliderBar";
 // OpenFreeMap vector style: 100% free, open-source, no API key required, crisp highway labels
 const BASEMAP_STYLE_URL = "https://tiles.openfreemap.org/styles/bright";
 
+// Distinct meteorological color ramps so switching Risk / Wind / Rain / Snow is unmistakable
+const HEATMAP_COLOR_RAMPS: Record<HeatmapMetric, maplibregl.ExpressionSpecification> = {
+  risk: [
+    "interpolate",
+    ["linear"],
+    ["heatmap-density"],
+    0,
+    "rgba(16, 185, 129, 0)",
+    0.18,
+    "rgba(16, 185, 129, 0.48)",
+    0.42,
+    "rgba(245, 158, 11, 0.68)",
+    0.64,
+    "rgba(249, 115, 22, 0.80)",
+    0.84,
+    "rgba(239, 68, 68, 0.90)",
+    1,
+    "rgba(127, 29, 29, 0.96)",
+  ],
+  wind: [
+    "interpolate",
+    ["linear"],
+    ["heatmap-density"],
+    0,
+    "rgba(20, 184, 166, 0)",
+    0.18,
+    "rgba(20, 184, 166, 0.45)",
+    0.42,
+    "rgba(6, 182, 212, 0.65)",
+    0.64,
+    "rgba(59, 130, 246, 0.78)",
+    0.84,
+    "rgba(99, 102, 241, 0.88)",
+    1,
+    "rgba(76, 29, 149, 0.95)",
+  ],
+  rain: [
+    "interpolate",
+    ["linear"],
+    ["heatmap-density"],
+    0,
+    "rgba(56, 189, 248, 0)",
+    0.18,
+    "rgba(56, 189, 248, 0.48)",
+    0.42,
+    "rgba(14, 165, 233, 0.68)",
+    0.64,
+    "rgba(37, 99, 235, 0.82)",
+    0.84,
+    "rgba(29, 78, 216, 0.90)",
+    1,
+    "rgba(30, 58, 138, 0.96)",
+  ],
+  snow: [
+    "interpolate",
+    ["linear"],
+    ["heatmap-density"],
+    0,
+    "rgba(103, 232, 249, 0)",
+    0.18,
+    "rgba(103, 232, 249, 0.48)",
+    0.42,
+    "rgba(129, 140, 248, 0.68)",
+    0.64,
+    "rgba(168, 85, 247, 0.82)",
+    0.84,
+    "rgba(126, 34, 206, 0.90)",
+    1,
+    "rgba(88, 28, 135, 0.96)",
+  ],
+};
+
 function computeHeatmapWeight(
   cell: WeatherHeatmap["frames"][number]["cells"][number],
   metric: HeatmapMetric,
 ): number {
   switch (metric) {
     case "wind":
-      return Math.min(1, cell.wind_mph / 55);
+      return Math.max(0.12, Math.min(1, cell.wind_mph / 55));
     case "rain":
-      return Math.min(1, cell.rain_in_hr / 1.0);
+      return cell.rain_in_hr > 0 ? Math.max(0.18, Math.min(1, cell.rain_in_hr / 1.0)) : 0;
     case "snow":
-      return Math.min(1, cell.snow_in_hr / 3.0);
+      return cell.snow_in_hr > 0 ? Math.max(0.18, Math.min(1, cell.snow_in_hr / 3.0)) : 0;
     case "risk":
     default:
-      return Math.max(0.16, cell.risk_score / 4);
+      return Math.max(0.18, cell.risk_score / 4);
   }
 }
 
@@ -339,26 +411,11 @@ export function RouteMap({
         source: "weather-heatmap",
         paint: {
           "heatmap-weight": ["get", "weight"],
-          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 3, 1.0, 9, 1.8],
-          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 3, 38, 6, 65, 10, 95],
-          "heatmap-opacity": 0.62,
-          "heatmap-color": [
-            "interpolate",
-            ["linear"],
-            ["heatmap-density"],
-            0,
-            "rgba(16, 185, 129, 0)",
-            0.2,
-            "rgba(16, 185, 129, 0.45)",
-            0.45,
-            "rgba(245, 158, 11, 0.65)",
-            0.65,
-            "rgba(249, 115, 22, 0.78)",
-            0.85,
-            "rgba(239, 68, 68, 0.88)",
-            1,
-            "rgba(127, 29, 29, 0.95)",
-          ],
+          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 3, 1.25, 9, 2.0],
+          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 3, 42, 6, 72, 10, 105],
+          "heatmap-opacity": 0.72,
+          "heatmap-opacity-transition": { duration: 280, delay: 0 },
+          "heatmap-color": HEATMAP_COLOR_RAMPS.risk,
         },
       });
 
@@ -465,7 +522,7 @@ export function RouteMap({
     cpSource?.setData(checkpointsGeoJson);
   }, [routesGeoJson, checkpointsGeoJson]);
 
-  // Update heatmap GeoJSON instantaneously on 0-48h slider scrub
+  // Update heatmap GeoJSON, color ramp & smooth opacity crossfade on metric/hour/toggle change
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReadyRef.current) return;
@@ -474,13 +531,18 @@ export function RouteMap({
     hmSource?.setData(heatmapGeoJson);
 
     if (map.getLayer("weather-heatmap-layer")) {
-      map.setLayoutProperty(
+      map.setPaintProperty(
         "weather-heatmap-layer",
-        "visibility",
-        showHeatmap ? "visible" : "none",
+        "heatmap-color",
+        HEATMAP_COLOR_RAMPS[heatmapMetric],
+      );
+      map.setPaintProperty(
+        "weather-heatmap-layer",
+        "heatmap-opacity",
+        showHeatmap ? 0.72 : 0,
       );
     }
-  }, [heatmapGeoJson, showHeatmap]);
+  }, [heatmapGeoJson, heatmapMetric, showHeatmap]);
 
   // Update animated semi-truck ETA marker along the active route
   useEffect(() => {
