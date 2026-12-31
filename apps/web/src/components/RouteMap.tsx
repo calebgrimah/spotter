@@ -25,7 +25,7 @@ function computeHeatmapWeight(
       return Math.min(1, cell.snow_in_hr / 3.0);
     case "risk":
     default:
-      return Math.max(0.08, cell.risk_score / 4);
+      return Math.max(0.16, cell.risk_score / 4);
   }
 }
 
@@ -235,24 +235,31 @@ function formatPopupHtml(props: Record<string, unknown>): string {
     hour: "numeric",
     minute: "2-digit",
   });
+  const rawLabel = String(props.risk_label);
+  const pillText = rawLabel === "No Travel" ? rawLabel : `${rawLabel} Risk`;
+  const tempVal = props.temp_f !== "" && props.temp_f !== undefined ? ` · ${Number(props.temp_f).toFixed(0)}°F` : "";
+  const reasonsHtml = props.reasons
+    ? `<div style="margin-top:6px;font-size:11px;color:#4c6170;">${String(props.reasons)}</div>`
+    : "";
   const loadRuleHtml = props.load_rule
     ? `<div style="margin-top:6px;padding:4px 6px;border-radius:6px;background:#fef2f2;color:#991b1b;font-size:11px;font-weight:600;">${String(props.load_rule)}</div>`
     : "";
 
   return `
-    <div style="min-width:200px;font-size:12px;color:#0f172a;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+    <div style="min-width:225px;font-size:12px;color:#0f172a;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:22px;margin-bottom:4px;">
         <strong>Mile ${Number(props.mile).toFixed(0)}</strong>
-        <span style="padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:700;color:#fff;background:${String(props.risk_color)};">
-          ${String(props.risk_label)}
+        <span style="padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:700;color:#fff;background:${String(props.risk_color)};white-space:nowrap;">
+          ${pillText}
         </span>
       </div>
-      <div style="color:#64748b;font-size:11px;margin-bottom:6px;">ETA: ${etaStr}</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;background:#f8fafc;padding:6px;border-radius:8px;">
-        <div><div style="font-size:10px;color:#64748b;">Wind</div><strong>${Number(props.wind_mph).toFixed(0)} mph</strong></div>
-        <div><div style="font-size:10px;color:#64748b;">Rain</div><strong>${Number(props.rain_in_hr).toFixed(2)}"</strong></div>
-        <div><div style="font-size:10px;color:#64748b;">Snow</div><strong>${Number(props.snow_in_hr).toFixed(2)}"</strong></div>
+      <div style="color:#4c6170;font-size:11px;margin-bottom:6px;">ETA: ${etaStr}${tempVal}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;background:#f3f6f8;padding:6px;border-radius:8px;">
+        <div><div style="font-size:10px;color:#4c6170;">Wind</div><strong>${Number(props.wind_mph).toFixed(0)} mph</strong></div>
+        <div><div style="font-size:10px;color:#4c6170;">Rain</div><strong>${Number(props.rain_in_hr).toFixed(2)}"/hr</strong></div>
+        <div><div style="font-size:10px;color:#4c6170;">Snow</div><strong>${Number(props.snow_in_hr).toFixed(2)}"/hr</strong></div>
       </div>
+      ${reasonsHtml}
       ${loadRuleHtml}
     </div>
   `;
@@ -545,6 +552,8 @@ export function RouteMap({
           wind_mph: focusedCheckpoint.weather.wind_mph,
           rain_in_hr: focusedCheckpoint.weather.rain_in_hr,
           snow_in_hr: focusedCheckpoint.weather.snow_in_hr,
+          temp_f: focusedCheckpoint.weather.temperature_f ?? "",
+          reasons: focusedCheckpoint.risk.reasons.join(" • "),
           load_rule: focusedCheckpoint.risk.load_rule_applied ?? "",
         }),
       )

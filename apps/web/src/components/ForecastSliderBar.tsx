@@ -1,3 +1,4 @@
+import { RISK_METADATA, type HeatmapFrame, type RiskLevel } from "@repo/shared";
 import {
   ChevronLeft,
   ChevronRight,
@@ -18,7 +19,7 @@ export type HeatmapMetric = "risk" | "wind" | "rain" | "snow";
 export interface ForecastSliderBarProps {
   hourOffset: number;
   maxHours: number;
-  timestampIso: string;
+  frame: HeatmapFrame;
   isPlaying: boolean;
   showHeatmap: boolean;
   metric: HeatmapMetric;
@@ -32,17 +33,92 @@ const METRIC_OPTIONS: Array<{
   id: HeatmapMetric;
   label: string;
   icon: typeof Flame;
+  title: string;
 }> = [
-  { id: "risk", label: "Risk", icon: Flame },
-  { id: "wind", label: "Wind", icon: Wind },
-  { id: "rain", label: "Rain", icon: CloudRain },
-  { id: "snow", label: "Snow", icon: CloudSnow },
+  { id: "risk", label: "Risk", icon: Flame, title: "Show combined weather & load risk heatmap" },
+  { id: "wind", label: "Wind", icon: Wind, title: "Show wind speed (mph) heatmap" },
+  { id: "rain", label: "Rain", icon: CloudRain, title: "Show rainfall rate (in/hr) heatmap" },
+  { id: "snow", label: "Snow", icon: CloudSnow, title: "Show snowfall rate (in/hr) heatmap" },
 ];
+
+const METRIC_LEGENDS: Record<
+  HeatmapMetric,
+  { title: string; stops: Array<{ color: string; label: string }> }
+> = {
+  risk: {
+    title: "Risk Layer",
+    stops: [
+      { color: "#10b981", label: "Low" },
+      { color: "#f59e0b", label: "Moderate" },
+      { color: "#f97316", label: "High" },
+      { color: "#ef4444", label: "Severe" },
+      { color: "#991b1b", label: "No Travel" },
+    ],
+  },
+  wind: {
+    title: "Wind (mph)",
+    stops: [
+      { color: "#10b981", label: "<25" },
+      { color: "#f59e0b", label: "25–34" },
+      { color: "#f97316", label: "35–44" },
+      { color: "#ef4444", label: "45–54" },
+      { color: "#991b1b", label: "≥55" },
+    ],
+  },
+  rain: {
+    title: "Rain (in/hr)",
+    stops: [
+      { color: "#10b981", label: "<0.10" },
+      { color: "#f59e0b", label: "0.10–0.25" },
+      { color: "#f97316", label: "0.25–0.50" },
+      { color: "#ef4444", label: "0.50–1.00" },
+      { color: "#991b1b", label: ">1.00" },
+    ],
+  },
+  snow: {
+    title: "Snow (in/hr)",
+    stops: [
+      { color: "#10b981", label: "<0.5" },
+      { color: "#f59e0b", label: "0.5–1.0" },
+      { color: "#f97316", label: "1.0–2.0" },
+      { color: "#ef4444", label: "2.0–3.0" },
+      { color: "#991b1b", label: ">3.0" },
+    ],
+  },
+};
+
+function getPeakSummary(frame: HeatmapFrame, metric: HeatmapMetric): string {
+  if (frame.cells.length === 0) return "No corridor data";
+
+  switch (metric) {
+    case "wind": {
+      const peak = Math.max(...frame.cells.map((c) => c.wind_mph));
+      return `Corridor peak: ${peak.toFixed(0)} mph`;
+    }
+    case "rain": {
+      const peak = Math.max(...frame.cells.map((c) => c.rain_in_hr));
+      return peak <= 0.005 ? "Corridor peak: Dry (0.00\"/hr)" : `Corridor peak: ${peak.toFixed(2)}"/hr`;
+    }
+    case "snow": {
+      const peak = Math.max(...frame.cells.map((c) => c.snow_in_hr));
+      return peak <= 0.005 ? "Corridor peak: No snow" : `Corridor peak: ${peak.toFixed(2)}"/hr`;
+    }
+    case "risk":
+    default: {
+      const maxCell = frame.cells.reduce((best, cur) =>
+        cur.risk_score > best.risk_score ? cur : best,
+      );
+      const level = maxCell.risk_level as RiskLevel;
+      const label = RISK_METADATA[level].label;
+      return `Corridor peak: ${level === "no_travel" ? label : `${label} Risk`}`;
+    }
+  }
+}
 
 export function ForecastSliderBar({
   hourOffset,
   maxHours,
-  timestampIso,
+  frame,
   isPlaying,
   showHeatmap,
   metric,
@@ -51,13 +127,16 @@ export function ForecastSliderBar({
   onToggleHeatmap,
   onMetricChange,
 }: ForecastSliderBarProps) {
-  const formattedTime = new Date(timestampIso).toLocaleString(undefined, {
+  const formattedTime = new Date(frame.timestamp).toLocaleString(undefined, {
     weekday: "short",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
   });
+
+  const legend = METRIC_LEGENDS[metric];
+  const peakSummary = getPeakSummary(frame, metric);
 
   return (
     <div className="surface-floating animate-panel-enter pointer-events-auto w-full max-w-2xl rounded-2xl bg-card/96 p-3 backdrop-blur-md">
@@ -117,19 +196,26 @@ export function ForecastSliderBar({
                 +{hourOffset}h
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground tabular-nums">{formattedTime}</p>
+            <p className="text-[11px] text-muted-foreground tabular-nums">
+              {formattedTime} · <span className="font-medium text-foreground/85">{peakSummary}</span>
+            </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
           {/* Concentric metric switcher: outer 8px - 2px pad = 6px inner */}
-          <div className="flex rounded-lg border border-border bg-muted p-0.5">
-            {METRIC_OPTIONS.map(({ id, label, icon: Icon }) => {
+          <div
+            className="flex rounded-lg border border-border bg-muted p-0.5"
+            role="group"
+            aria-label="Weather heatmap layer"
+          >
+            {METRIC_OPTIONS.map(({ id, label, icon: Icon, title }) => {
               const active = metric === id;
               return (
                 <button
                   key={id}
                   type="button"
+                  title={title}
                   aria-pressed={active}
                   onClick={() => onMetricChange(id)}
                   className={`inline-flex items-center gap-1 rounded-[6px] px-2 py-1 text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
@@ -149,17 +235,22 @@ export function ForecastSliderBar({
             type="button"
             variant="outline"
             size="sm"
-            className="h-7 px-2 text-[11px]"
+            className={`h-7 px-2 text-[11px] ${
+              showHeatmap
+                ? "border-primary/35 bg-accent/70 text-primary hover:bg-accent"
+                : "text-muted-foreground"
+            }`}
             aria-pressed={showHeatmap}
             onClick={onToggleHeatmap}
-            aria-label={showHeatmap ? "Hide weather heatmap" : "Show weather heatmap"}
+            aria-label={showHeatmap ? "Hide weather heatmap overlay" : "Show weather heatmap overlay"}
+            title={showHeatmap ? "Click to hide map heatmap overlay" : "Click to show map heatmap overlay"}
           >
             {showHeatmap ? (
               <Eye size={13} strokeWidth={1.75} absoluteStrokeWidth />
             ) : (
               <EyeOff size={13} strokeWidth={1.75} absoluteStrokeWidth />
             )}
-            <span className="hidden sm:inline">{showHeatmap ? "Heatmap" : "Hidden"}</span>
+            <span className="hidden sm:inline">{showHeatmap ? "Heatmap On" : "Heatmap Off"}</span>
           </Button>
         </div>
       </div>
@@ -167,7 +258,7 @@ export function ForecastSliderBar({
       <div className="space-y-1">
         <input
           aria-label="0 to 48 hour weather forecast slider"
-          aria-valuetext={`+${hourOffset} hours, ${formattedTime}`}
+          aria-valuetext={`+${hourOffset} hours, ${formattedTime}, ${peakSummary}`}
           type="range"
           min={0}
           max={maxHours}
@@ -186,23 +277,19 @@ export function ForecastSliderBar({
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-1.5 text-[10px] text-muted-foreground">
-        <span className="font-medium">Heatmap Scale:</span>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Low
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-amber-500" /> Moderate
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-orange-500" /> High
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-red-500" /> Severe
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-red-950" /> No Travel
-          </span>
+        <span className="font-semibold text-foreground/80">
+          {showHeatmap ? `${legend.title} Scale:` : "Heatmap Hidden"}
+        </span>
+        <div className="flex flex-wrap items-center gap-3 tabular-nums">
+          {legend.stops.map((stop) => (
+            <span key={stop.label} className="inline-flex items-center gap-1">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: stop.color }}
+              />
+              {stop.label}
+            </span>
+          ))}
         </div>
       </div>
     </div>

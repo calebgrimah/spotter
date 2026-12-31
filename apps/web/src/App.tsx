@@ -200,8 +200,11 @@ export function SpotterDashboard() {
                     <Clock size={12} strokeWidth={1.5} absoluteStrokeWidth />
                     {formatDuration(activeRoute.summary.duration_seconds)}
                   </span>
-                  <span>Avg Risk: {activeRoute.summary.average_risk_score.toFixed(2)}</span>
+                  <span>Avg Risk: {activeRoute.summary.average_risk_score.toFixed(2)}/4</span>
                 </div>
+                <p className="mt-1 text-[10px] text-muted-foreground">
+                  Click any checkpoint dot on the map to inspect its ETA weather &amp; risk.
+                </p>
               </div>
             </div>
           )}
@@ -230,7 +233,7 @@ export function SpotterDashboard() {
               <ForecastSliderBar
                 hourOffset={hourOffset}
                 maxHours={maxHours}
-                timestampIso={currentFrame.timestamp}
+                frame={currentFrame}
                 isPlaying={isPlaying}
                 showHeatmap={showHeatmap}
                 metric={heatmapMetric}

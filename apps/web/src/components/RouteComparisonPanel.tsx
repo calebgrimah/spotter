@@ -216,6 +216,7 @@ export function RouteComparisonPanel({
                       <div className="text-[10px] font-medium text-muted-foreground">Avg Risk</div>
                       <div className="text-xs font-bold tabular-nums text-foreground">
                         {summary.average_risk_score.toFixed(2)}
+                        <span className="text-[10px] font-normal text-muted-foreground">/4</span>
                       </div>
                     </div>
                   </div>
