@@ -3,7 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b3948" />
+    <meta
+      name="description"
+      content="Spotter — Weather-aware commercial truck routing with ETA checkpoint risk scoring, load-weight rules, and 0–48h corridor heatmaps."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Spotter — Weather-Aware Truck Routing</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("spotter-theme");
+          var prefersDark =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+          if (theme === "dark") {
+            document.documentElement.classList.add("dark");
+            document.documentElement.style.colorScheme = "dark";
+          } else {
+            document.documentElement.style.colorScheme = "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-background text-foreground antialiased">
     <div id="root"></div>

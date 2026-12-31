@@ -207,12 +207,12 @@ export function TripPlannerForm({ isLoading, onSubmit }: TripPlannerFormProps) {
   const loadRuleMeta =
     loadWeight > 40000
       ? {
-          tone: "bg-red-50/80 border-red-200/80 text-red-900",
+          tone: "bg-red-50/80 border-red-200/80 text-red-900 dark:bg-red-950/50 dark:border-red-900/70 dark:text-red-200",
           text: "Heavy Load (>40k lb): 35–44 mph wind → Severe; 45–54 mph → No Travel",
         }
       : loadWeight > 30000
         ? {
-            tone: "bg-amber-50/80 border-amber-200/80 text-amber-950",
+            tone: "bg-amber-50/80 border-amber-200/80 text-amber-950 dark:bg-amber-950/50 dark:border-amber-900/70 dark:text-amber-200",
             text: "Medium-Heavy (>30k lb): 45–54 mph wind → No Travel",
           }
         : {

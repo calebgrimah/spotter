@@ -14,6 +14,7 @@ vi.mock("maplibre-gl", () => {
     getLayer = vi.fn();
     setLayoutProperty = vi.fn();
     setPaintProperty = vi.fn();
+    setStyle = vi.fn();
     fitBounds = vi.fn();
     flyTo = vi.fn();
     getZoom = vi.fn(() => 5);
@@ -58,6 +59,21 @@ describe("Spotter Web App", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Risk Rules/i }));
     expect(screen.getByText("Spotter Weather Risk & Load Rules")).toBeInTheDocument();
+  });
+
+  it("toggles between light and dark themes and persists preference", () => {
+    window.localStorage.removeItem("spotter-theme");
+    document.documentElement.classList.remove("dark");
+
+    render(<App />);
+    const toggleBtn = screen.getByRole("button", { name: /Switch to dark mode/i });
+    fireEvent.click(toggleBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(window.localStorage.getItem("spotter-theme")).toBe("dark");
+
+    fireEvent.click(screen.getByRole("button", { name: /Switch to light mode/i }));
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(window.localStorage.getItem("spotter-theme")).toBe("light");
   });
 
   it("renders HealthStatusCard presentational states accurately", () => {

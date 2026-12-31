@@ -58,11 +58,11 @@ export function RiskRulesModal({ open, onClose }: RiskRulesModalProps) {
               <thead className="bg-muted text-[11px] uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2">Condition</th>
-                  <th className="px-3 py-2 text-emerald-700">Low</th>
-                  <th className="px-3 py-2 text-amber-800">Moderate</th>
-                  <th className="px-3 py-2 text-orange-800">High</th>
-                  <th className="px-3 py-2 text-red-700">Severe</th>
-                  <th className="px-3 py-2 text-red-950">No Travel</th>
+                  <th className="px-3 py-2 text-emerald-700 dark:text-emerald-400">Low</th>
+                  <th className="px-3 py-2 text-amber-800 dark:text-amber-400">Moderate</th>
+                  <th className="px-3 py-2 text-orange-800 dark:text-orange-400">High</th>
+                  <th className="px-3 py-2 text-red-700 dark:text-red-400">Severe</th>
+                  <th className="px-3 py-2 text-red-950 dark:text-red-300">No Travel</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

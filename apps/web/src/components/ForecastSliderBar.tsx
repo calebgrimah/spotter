@@ -41,28 +41,28 @@ const METRIC_OPTIONS: Array<{
     label: "Risk",
     icon: Flame,
     title: "Show combined weather & load risk heatmap",
-    activeColorClass: "text-amber-700",
+    activeColorClass: "text-amber-700 dark:text-amber-400",
   },
   {
     id: "wind",
     label: "Wind",
     icon: Wind,
     title: "Show wind speed (mph) heatmap",
-    activeColorClass: "text-teal-700",
+    activeColorClass: "text-teal-700 dark:text-teal-400",
   },
   {
     id: "rain",
     label: "Rain",
     icon: CloudRain,
     title: "Show rainfall rate (in/hr) heatmap",
-    activeColorClass: "text-blue-700",
+    activeColorClass: "text-blue-700 dark:text-sky-400",
   },
   {
     id: "snow",
     label: "Snow",
     icon: CloudSnow,
     title: "Show snowfall rate (in/hr) heatmap",
-    activeColorClass: "text-purple-700",
+    activeColorClass: "text-purple-700 dark:text-purple-400",
   },
 ];
 

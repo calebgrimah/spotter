@@ -101,19 +101,19 @@ export function RouteComparisonPanel({
 
   return (
     <div className="space-y-3">
-      <div className="animate-panel-enter rounded-xl border border-emerald-200/90 bg-emerald-50/80 p-3">
+      <div className="animate-panel-enter rounded-xl border border-emerald-200/90 bg-emerald-50/80 p-3 dark:border-emerald-800/60 dark:bg-emerald-950/45">
         <div className="flex items-start gap-2.5">
           <Award
             size={16}
             strokeWidth={2}
             absoluteStrokeWidth
-            className="mt-0.5 shrink-0 text-emerald-700"
+            className="mt-0.5 shrink-0 text-emerald-700 dark:text-emerald-400"
           />
           <div className="space-y-0.5">
-            <p className="text-xs font-semibold text-emerald-950">
+            <p className="text-xs font-semibold text-emerald-950 dark:text-emerald-200">
               Recommended Route Rationale
             </p>
-            <p className="text-xs leading-relaxed text-emerald-900/85">
+            <p className="text-xs leading-relaxed text-emerald-900/85 dark:text-emerald-300/90">
               {plan.recommendation_rationale}
             </p>
           </div>
@@ -287,12 +287,12 @@ export function RouteComparisonPanel({
                           </span>
                         </div>
                         {cp.risk.load_rule_applied && (
-                          <p className="mt-1.5 flex items-center gap-1 rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-900">
+                          <p className="mt-1.5 flex items-center gap-1 rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-900 dark:bg-red-950/60 dark:text-red-200">
                             <ShieldAlert
                               size={12}
                               strokeWidth={2}
                               absoluteStrokeWidth
-                              className="shrink-0 text-red-700"
+                              className="shrink-0 text-red-700 dark:text-red-400"
                             />
                             {cp.risk.load_rule_applied}
                           </p>

@@ -1,7 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { formatDuration, type Checkpoint, type RoutePlanRequest } from "@repo/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BookOpen, Clock, Compass, Loader2, Route as RouteIcon, Truck } from "lucide-react";
+import {
+  BookOpen,
+  Clock,
+  Compass,
+  Loader2,
+  Moon,
+  Route as RouteIcon,
+  Sun,
+} from "lucide-react";
 import { BrowserRouter } from "react-router-dom";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -13,6 +21,7 @@ import {
   RouteComparisonPanel,
   RouteComparisonSkeleton,
 } from "@/components/RouteComparisonPanel";
+import { SpotterLogo } from "@/components/SpotterLogo";
 import { TripPlannerForm } from "@/components/TripPlannerForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +29,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Toaster } from "@/components/ui/sonner";
 import { useHealthCheck } from "@/hooks/useHealthCheck";
 import { useRoutePlanner } from "@/hooks/useRoutePlanner";
+import { useTheme } from "@/hooks/useTheme";
 
 const RouteMap = lazy(() =>
   import("@/components/RouteMap").then((mod) => ({ default: mod.RouteMap })),
@@ -35,6 +45,7 @@ const queryClient = new QueryClient({
 });
 
 export function SpotterDashboard() {
+  const { theme, toggleTheme } = useTheme();
   const healthQuery = useHealthCheck();
   const routePlanner = useRoutePlanner();
 
@@ -80,9 +91,7 @@ export function SpotterDashboard() {
       {/* Top Bar */}
       <header className="z-20 flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-            <Truck size={19} strokeWidth={2.25} absoluteStrokeWidth />
-          </div>
+          <SpotterLogo className="h-9 w-9 shrink-0 drop-shadow-xs" />
           <div>
             <h1 className="text-sm font-bold tracking-[-0.015em] text-foreground sm:text-base">
               Spotter
@@ -94,6 +103,21 @@ export function SpotterDashboard() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? (
+              <Sun size={15} strokeWidth={2} absoluteStrokeWidth className="text-amber-400" />
+            ) : (
+              <Moon size={15} strokeWidth={2} absoluteStrokeWidth />
+            )}
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -151,7 +175,7 @@ export function SpotterDashboard() {
         </aside>
 
         {/* Right Full-Bleed Map & Weather Heatmap */}
-        <section className="relative flex-1 min-h-[420px] bg-slate-200">
+        <section className="relative flex-1 min-h-[420px] bg-slate-200 dark:bg-slate-900">
           <Suspense
             fallback={
               <div className="flex h-full w-full items-center justify-center bg-muted text-xs text-muted-foreground gap-2">
@@ -172,6 +196,7 @@ export function SpotterDashboard() {
               hourOffset={hourOffset}
               showHeatmap={showHeatmap}
               heatmapMetric={heatmapMetric}
+              theme={theme}
               onSelectRoute={(id) => setSelectedRouteId(id)}
             />
           </Suspense>
@@ -251,6 +276,7 @@ export function SpotterDashboard() {
       </main>
 
       <RiskRulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
+      <Toaster theme={theme} />
     </div>
   );
 }
@@ -261,7 +287,6 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <SpotterDashboard />
-          <Toaster />
         </BrowserRouter>
       </QueryClientProvider>
     </ErrorBoundary>

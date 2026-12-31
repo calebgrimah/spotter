@@ -32,16 +32,16 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-          <Card className="w-full max-w-md border-red-200">
+        <div className="flex min-h-screen items-center justify-center bg-background p-6">
+          <Card className="w-full max-w-md border-red-200 dark:border-red-900">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-red-700">
+              <CardTitle className="flex items-center gap-2 text-red-700 dark:text-red-400">
                 <AlertTriangle className="h-5 w-5" />
                 Something went wrong
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-slate-600">{this.state.errorMessage}</p>
+              <p className="text-sm text-muted-foreground">{this.state.errorMessage}</p>
               <Button onClick={this.handleReset} variant="outline" size="sm">
                 <RotateCcw className="h-4 w-4" />
                 Reload Interface
