@@ -11,11 +11,11 @@
 
 ## Pre-Recording Setup Checklist (Do This 5 Minutes Before Hitting Record)
 
-1. **Warm up the backend (if using Render free tier):**
-   - Open `https://<your-backend>.onrender.com/api/health/` and wait until it returns `{"status": "healthy", "database": "ok", ...}`.
+1. **Verify the live Railway deployment:**
+   - Open `https://<your-backend>.up.railway.app/api/health/` and confirm it returns `{"status": "healthy", "database": "ok", ...}`.
 2. **Pre-open these exact 4 browser tabs in order:**
-   - **Tab 1:** Live hosted Spotter web app (`https://<your-app>.vercel.app`) — fresh state, zoomed to `100%`.
-   - **Tab 2:** Live Swagger API Docs (`https://<your-backend>.onrender.com/api/docs/`).
+   - **Tab 1:** Live hosted Spotter web app (`https://<your-web>.up.railway.app`) — fresh state, zoomed to `100%`.
+   - **Tab 2:** Live Swagger API Docs (`https://<your-backend>.up.railway.app/api/docs/`).
    - **Tab 3:** GitHub repository (showing `README.md`, folder structure, and green GitHub Actions CI tab).
    - **Tab 4:** *(Optional)* VS Code / IDE open to:
      - `backend/api/risk_engine.py`
@@ -44,7 +44,7 @@
 >
 > The goal of Spotter is to help truck drivers pick the safest route—not just the fastest—by combining **3 real drivable route options**, **hourly weather forecasts sampled at each checkpoint's exact ETA**, **load-weight wind escalation rules**, and a **0-to-48-hour interactive corridor weather heatmap**.
 >
-> Right now you're looking at the live hosted application—frontend on Vercel, Django REST API in Docker on Render, and PostgreSQL on Neon—and you can see the live health indicator in the top-right confirming the API and database are healthy."
+> Right now you're looking at the live hosted application running in Docker on **Railway**—Nginx React web frontend, Django REST API backend, and managed PostgreSQL—and you can see the live health indicator in the top-right confirming the API and database are healthy."
 
 ---
 

@@ -81,7 +81,8 @@ Routes are ranked lexicographically to prefer:
 ## Documentation Guides
 
 - **[Local Development & Architecture Guide](docs/LOCAL_DEVELOPMENT.md)** — Prerequisites, monorepo flow, `make` workflow, adding endpoints/components, and testing.
-- **[A-to-Z Free Production Deployment Guide](docs/DEPLOYMENT.md)** — Step-by-step Vercel + Render + Neon (and Railway Docker) deployment, env vars, CORS, and troubleshooting.
+- **[A-to-Z Railway Deployment Guide](docs/DEPLOYMENT.md)** — Step-by-step Railway Docker deployment (PostgreSQL, Redis, Django backend, Nginx React web app, env vars, CORS, and troubleshooting).
+- **[Loom Walkthrough Script](docs/walkthrough/LOOM_SCRIPT.md)** — Complete 5–10 minute demo runbook and talking points mapped to the evaluation rubric.
 
 ---
 
@@ -135,17 +136,16 @@ See [`.env.example`](.env.example), [`backend/.env.example`](backend/.env.exampl
 
 ---
 
-## Free Production Deployment (Vercel + Render + Neon)
+## Production Deployment (Railway + Docker)
 
-This repo includes ready-to-deploy [`vercel.json`](vercel.json) and [`render.yaml`](render.yaml) configurations:
+This repo includes Railway Config-as-Code files ([`backend/railway.json`](backend/railway.json) and [`railway.web.json`](railway.web.json)) plus production multi-stage Dockerfiles:
 
-1. **Database ([Neon](https://neon.tech)):** Create a free PostgreSQL project and copy its `DATABASE_URL` (includes `?sslmode=require`).
-2. **Backend ([Render](https://render.com)):** Create a new **Blueprint** (or Docker Web Service) pointing to your GitHub repo (`render.yaml` is detected automatically). Set:
-   - `DATABASE_URL` → your Neon connection string
-   - `CORS_ALLOWED_ORIGINS` → `https://<your-app>.vercel.app`
-   - Migrations run automatically on startup and Gunicorn binds `$PORT` dynamically.
-3. **Frontend ([Vercel](https://vercel.com)):** Import the same GitHub repo at the root directory (`vercel.json` configures the monorepo build & SPA fallback automatically). Set:
-   - `VITE_API_URL` → `https://<your-render-service>.onrender.com`
+1. Create a **Railway Project** and add **PostgreSQL** (and optional **Redis**).
+2. Add **Service 1 (`spotter-backend`)** from this GitHub repo with **Root Directory** = `backend`, set `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS=.up.railway.app`, and `DATABASE_URL=${{Postgres.DATABASE_URL}}`, then **Generate Domain**.
+3. Add **Service 2 (`spotter-web`)** from the same repo with **Root Directory** = `/` and **Config File** = `/railway.web.json`, set `VITE_API_URL=https://<your-backend>.up.railway.app`, then **Generate Domain**.
+4. Set `CORS_ALLOWED_ORIGINS=https://<your-web>.up.railway.app` on `spotter-backend`.
+
+See the full step-by-step walkthrough in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 ---
 
