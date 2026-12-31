@@ -1,0 +1,82 @@
+# =============================================================================
+# Python / Django
+# =============================================================================
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+pip-wheel-metadata/
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+backend/staticfiles/
+backend/media/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+celerybeat-schedule*
+
+# =============================================================================
+# Node / TypeScript / Vite
+# =============================================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+apps/*/dist/
+apps/*/coverage/
+packages/*/dist/
+packages/*/coverage/
+*.tsbuildinfo
+.eslintcache
+
+# =============================================================================
+# Environment & Secrets
+# =============================================================================
+.env
+.env.local
+.env.*.local
+backend/.env
+apps/web/.env
+apps/web/.env.local
+*.pem
+*.key
+
+# =============================================================================
+# Docker & Local Infrastructure
+# =============================================================================
+docker-data/
+postgres-data/
+redis-data/
+.docker/
+
+# =============================================================================
+# Editors, IDEs & OS
+# =============================================================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log

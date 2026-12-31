@@ -1,0 +1,29 @@
+{
+  "name": "spotter-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spotter Weather-Aware Truck Routing — React + Django Monorepo",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@repo/web",
+    "build": "npm run build --workspace=@repo/shared && npm run build --workspace=@repo/web",
+    "build:shared": "npm run build --workspace=@repo/shared",
+    "build:web": "npm run build --workspace=@repo/web",
+    "test": "npm run test --workspace=@repo/shared && npm run test --workspace=@repo/web",
+    "lint": "npm run lint --workspace=@repo/shared && npm run lint --workspace=@repo/web",
+    "typecheck": "npm run typecheck --workspace=@repo/shared && npm run typecheck --workspace=@repo/web",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,tsx,json}\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,tsx,json}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

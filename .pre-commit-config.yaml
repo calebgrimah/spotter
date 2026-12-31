@@ -1,0 +1,36 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.2
+    hooks:
+      - id: ruff
+        args: ["--fix", "--config", "backend/pyproject.toml"]
+        files: ^backend/
+      - id: ruff-format
+        args: ["--config", "backend/pyproject.toml"]
+        files: ^backend/
+
+  - repo: local
+    hooks:
+      - id: frontend-lint
+        name: ESLint (apps/web & packages/shared)
+        entry: npm run lint
+        language: system
+        files: ^(apps/web|packages/shared)/.*\.(ts|tsx|js|jsx)$
+        pass_filenames: false
+
+      - id: frontend-format
+        name: Prettier check (apps/web & packages/shared)
+        entry: npm run format:check
+        language: system
+        files: ^(apps/web|packages/shared)/.*\.(ts|tsx|css|json)$
+        pass_filenames: false
