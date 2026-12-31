@@ -95,19 +95,20 @@ Deploy the backend **first** so you have its public URL ready for the web build 
 > **Why Root Directory MUST stay `/` (repo root):** `apps/web` imports `@repo/shared` from `packages/shared/`. Building from the monorepo root gives Docker access to both `packages/shared/` and `apps/web/`.
 
 1. In the **same** Railway project, click **+ New** → **GitHub Repo** → select `spotter` again.
-2. Rename the service to `spotter-web` and open **Settings**:
-   - **Source → Root Directory:** leave blank (or `/`)
-   - **Config-as-code → Railway Config File:** `/railway.web.json`  
-     *(This tells Railway to build `apps/web/Dockerfile` and healthcheck `/healthz`. Alternatively, under **Build → Custom Dockerfile Path**, enter `apps/web/Dockerfile`.)*
-3. Open the **Variables** tab and add:
+2. Rename the service to `spotter-web` and leave **Settings → Source → Root Directory** blank (`/`).
+3. Open the **Variables** tab and add these two variables:
 
    | Variable | Value |
    | :--- | :--- |
+   | `RAILWAY_DOCKERFILE_PATH` | `apps/web/Dockerfile` |
    | `VITE_API_URL` | `https://<your-backend>.up.railway.app` *(exact URL from Step 3, **no trailing slash**)* |
 
-   > **Important:** Vite embeds `VITE_API_URL` into the static JavaScript bundle **at Docker build time** (`ARG VITE_API_URL`). Always set `VITE_API_URL` before building—if you ever change it later, trigger a **Redeploy** on `spotter-web`.
+   > **Why `RAILWAY_DOCKERFILE_PATH`?** Railway's legacy Config-as-Code (`railway.json`) UI setting was deprecated. Setting `RAILWAY_DOCKERFILE_PATH=apps/web/Dockerfile` in **Variables** is Railway's official, UI-independent way to point a monorepo root service at a nested Dockerfile.
+   >
+   > **Important:** Vite embeds `VITE_API_URL` into the static JavaScript bundle **at Docker build time** (`ARG VITE_API_URL`). Always set `VITE_API_URL` before deploying—if you ever change it later, trigger a **Redeploy** on `spotter-web`.
 
-4. Open **Settings → Networking → Public Networking** and click **Generate Domain**.
+4. *(Optional)* Under **Settings → Deploy → Healthcheck Path**, enter `/healthz`.
+5. Open **Settings → Networking → Public Networking** and click **Generate Domain**.
    - Railway injects `$PORT` automatically, and `apps/web/Dockerfile` uses Nginx's `envsubst` template (`listen ${PORT};`) so Nginx binds Railway's assigned port with zero manual port configuration.
    - Copy your live web URL, e.g.:
      ```text
@@ -173,8 +174,8 @@ Open `https://<your-web>.up.railway.app` and verify every single requirement:
 | :--- | :--- | :--- |
 | Top-right API badge says **Offline** | `VITE_API_URL` missing, has a trailing `/`, or was added *after* the build | Set `VITE_API_URL=https://<backend>.up.railway.app` on `spotter-web` and click **Redeploy** |
 | Browser console shows **CORS error** | `CORS_ALLOWED_ORIGINS` doesn't match the exact `spotter-web` URL | Update `CORS_ALLOWED_ORIGINS` on `spotter-backend` with exact `https://...` origin (no trailing slash) |
-| **502 Bad Gateway** on `spotter-web` | Target port mismatch | Ensure `railway.web.json` is active; Nginx automatically binds Railway's `$PORT` via `envsubst` |
+| **502 Bad Gateway** on `spotter-web` | Target port mismatch | Ensure `RAILWAY_DOCKERFILE_PATH=apps/web/Dockerfile` is set; Nginx automatically binds Railway's `$PORT` via `envsubst` |
 | **400 DisallowedHost** on backend | Custom domain not allowed | Add `.up.railway.app` (or your custom domain) to `DJANGO_ALLOWED_HOSTS` |
 | **403 CSRF failed** on `/admin/` login | Custom domain not in `CSRF_TRUSTED_ORIGINS` | `RAILWAY_PUBLIC_DOMAIN` is auto-trusted; for custom domains add `https://<domain>` to `CSRF_TRUSTED_ORIGINS` |
-| Backend build fails finding `requirements.txt` | Root Directory not set to `backend` | Set `spotter-backend` → **Settings → Root Directory** to `backend` |
-| Web build fails finding `packages/shared` | Root Directory accidentally set to `apps/web` | Clear `spotter-web` **Root Directory** (leave as `/`) and set Config File to `/railway.web.json` |
+| Backend build fails finding `requirements.txt` | Root Directory not set to `/backend` | Set `spotter-backend` → **Settings → Root Directory** to `/backend` |
+| Web build fails finding `packages/shared` | Root Directory accidentally set to `apps/web` | Clear `spotter-web` **Root Directory** (leave blank) and set `RAILWAY_DOCKERFILE_PATH=apps/web/Dockerfile` in **Variables** |

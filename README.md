@@ -142,7 +142,7 @@ This repo includes Railway Config-as-Code files ([`backend/railway.json`](backen
 
 1. Create a **Railway Project** and add **PostgreSQL** (and optional **Redis**).
 2. Add **Service 1 (`spotter-backend`)** from this GitHub repo with **Root Directory** = `backend`, set `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS=.up.railway.app`, and `DATABASE_URL=${{Postgres.DATABASE_URL}}`, then **Generate Domain**.
-3. Add **Service 2 (`spotter-web`)** from the same repo with **Root Directory** = `/` and **Config File** = `/railway.web.json`, set `VITE_API_URL=https://<your-backend>.up.railway.app`, then **Generate Domain**.
+3. Add **Service 2 (`spotter-web`)** from the same repo with **Root Directory** left blank (`/`), set `RAILWAY_DOCKERFILE_PATH=apps/web/Dockerfile` and `VITE_API_URL=https://<your-backend>.up.railway.app` in **Variables**, then **Generate Domain**.
 4. Set `CORS_ALLOWED_ORIGINS=https://<your-web>.up.railway.app` on `spotter-backend`.
 
 See the full step-by-step walkthrough in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
